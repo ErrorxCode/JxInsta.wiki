@@ -1,5 +1,6 @@
 This library supports direct messaging with mobile authentication. This means you will need a bearer token to use this. Let us explore some of the methods:
 
+#### Getting a thread
 First of all, get a thread
 ```java
 DirectMessaging dm = insta.directMessaging();
@@ -10,12 +11,12 @@ thread.markSeen();
 ```
 and then do whatever you want.
 
-**To get a list of threads in your inbox:**
+#### **To get a list of threads in your inbox:**
 ```java
 List<Thread> threads = dm.listThreads(numberOfThreads,numberOfMsgPerThread);
 ```
 
-**To get messages of a thread**:
+#### **To get messages of a thread**:
 ```java
 List<Message> messages = thread.getMessages(50);
 ```
