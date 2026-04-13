@@ -1,6 +1,90 @@
+# JxInsta — Quick start
 
-# JxInsta library guide
+This documentation focuses on the **mobile module** (com.jxinsta.mobile). The web module shares ~99% of the design and the same examples below can be used as a guide for the web variant (package com.jxinsta.web) with minor API differences (session/csrf vs auth token).
 
-After this guide, you will never be required to see the documentation of this library. This guide will explain everything step-by-step with examples.
+Only concise, runnable-style examples for the mobile module are shown. Handle IOException and InstagramException where noted.
 
-JxInsta is an object oriented version of instagram private API where, every endpoint is organised as seperate classes. To know about each class, you can goto the respective class page in the wiki's index section.
+Quick notes
+- Mobile class: com.jxinsta.mobile.JxInsta
+- Many methods throw InstagramException (and some IOExceptions) — catch or propagate as needed.
+- You can create an instance either by logging in (username/password) or by reusing an existing auth token.
+
+## Examples
+
+### Login (username/password)
+```java
+import com.jxinsta.mobile.JxInsta;
+import com.jxinsta.mobile.InstagramException;
+
+try {
+    JxInsta insta = new JxInsta("USERNAME", "PASSWORD");
+    // use insta...
+} catch (IOException | InstagramException e) {
+    e.printStackTrace();
+}
+```
+
+### Reuse existing auth token
+```java
+JxInsta insta = JxInsta.getInstance(AUTH_TOKEN);
+```
+
+### Fetch profile and follow
+```java
+var profile = insta.getProfile("target_username"); // returns Profile
+profile.follow();
+System.out.println("bio: " + profile.bio);
+```
+
+### Feed paginator (mobile)
+```java
+var feed = insta.getFeed(); // returns mobile FeedPaginator
+// iterate using FeedPaginator API (see FeedPaginator class for methods)
+while (feed.hasNext()) {
+    var page = feed.next();
+    page.items.forEach(item -> System.out.println(item.id));
+}
+```
+
+### Stories (mobile)
+```java
+List<Story[]> stories = insta.getStories();
+for (var userStories : stories) {
+    for (var s : userStories) {
+        System.out.println(s.username + " -> " + s.url);
+    }
+}
+```
+
+### Post a picture (mobile)
+```java
+try (InputStream in = new FileInputStream("photo.jpg")) {
+    insta.postPicture(in, "Caption text", false); // false => likes/comments enabled
+}
+```
+
+### Fetch a post by URL
+```java
+var post = insta.getPost("https://www.instagram.com/p/SHORTCODE/");
+System.out.println(post.caption);
+```
+
+### Search users (mobile)
+```java
+List<com.jxinsta.mobile.endpoints.profile.ProfileData> results = insta.search("query");
+results.forEach(pd -> System.out.println(pd.username + " — " + pd.fullName));
+```
+
+### Direct inbox (mobile)
+```java
+var inbox = insta.getDirectInbox(10, 5); // maxThreads, maxMessages
+System.out.println("total threads: " + inbox.totalThreads);
+if (!inbox.threads.isEmpty()) {
+    System.out.println("first thread recipient: " + inbox.threads.getFirst().recipient);
+}
+```
+
+Minimal tips
+- Preserve AUTH_TOKEN between runs to avoid re-login; use JxInsta.getInstance(AUTH_TOKEN).
+- postPicture requires a valid InputStream; ensure image format and size are acceptable.
+- See FeedPaginator, Profile, Post, and Inbox classes for more detailed usage patterns.
