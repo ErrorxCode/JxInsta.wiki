@@ -38,7 +38,7 @@ thread.sendMessage("Hello from JxInsta!");
 ```
 
 
-## 🖼️ Send an Image
+### 🖼️ Send an Image
 ```java
 try (InputStream in = new FileInputStream("photo.jpg")) {
     thread.sendImage(in, "Caption for image");
@@ -46,25 +46,25 @@ try (InputStream in = new FileInputStream("photo.jpg")) {
 ```
 
 
-## 👀 Mark as Seen
+### 👀 Mark as Seen
 ```java
 thread.markSeen();
 ```
 
-## 🗑️ Delete / Hide a Thread
+### 🗑️ Delete / Hide a Thread
 ```java
 thread.delete();
 ```
 
 
-## 📬 DM Requests (Pending)
+### 📬 DM Requests (Pending)
 ```java
 var requests = inbox.getRequests(5, 5);
 System.out.println("pending requests: " + requests.size());
 ```
 
 
-## 💡 Tips
+### 💡 Tips
 - **Thread objects** include: `id`, `recipient`, `recipientId`, `displayPicture`, `messages`, `lastItemId`.  
 - **MessagePaginator** helps scroll back through older messages.  
 - **sendImage** first uploads the picture, then attaches it.  
