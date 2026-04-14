@@ -1,45 +1,83 @@
-This class contains all the methods related to a user profile.
+## 📋 ProfileData — Key Fields
+- `username` — handle name  
+- `pk` — numeric ID  
+- `fullName` / `name`  
+- `biography`  
+- `profilePicURL`  
+- `isPrivate`, `isVerified`, `isBusinessAccount`  
+- `posts`, `followers`, `followings` (counts)
 
-#### **You can get the profile of any user with a username like this:**
+---
+
+## 🛠️ Examples
+> ⚠️ Many methods throw InstagramException (and sometimes IOException). Always handle errors.
+
+### 1. Fetch a profile
 ```java
-Profile profile = insta.getProfile("x0.rahil");
+var profile = insta.getProfile("target_username");
+System.out.println(profile.username + " (" + profile.pk + ") — " + profile.biography);
 ```
 
-#### **To get followers/following of the user**
+### 2. Follow / Unfollow
 ```java
-List<String> followers = profile.getFollowers(10);
-List<String> followings = profile.getFollowings(10);
-```
-*This method follows auto pagination, which means, that every call of this method will return you the next messages from the thread.*
-
-#### **To get the active story of the user:**
-```java
-List<Story> stories = profile.getStories();
-```
-If no story is uploaded, then it will return **null**.
-
-#### **To get highlights of the user:**
-```java
-List<List<Story>> highlights = profile.getHighlights();
-```
-This method returns a list of multiple stories since each highlight can have multiple stories.
-
-The inner list of stories is the list of stories of 1 highlight, and the outer list is the total highlights.
-
-#### **This are the basic information about the profile:**
-```java
-var bio = profile.biography;
-var count = profile.followers;
-var name = profile.full_name;
-
-...  // and so on.
+profile.follow();   // follow user
+profile.unfollow(); // unfollow user
 ```
 
-#### **Some basic actions related to the profile:**
+### 3. Get posts (PostPaginator)
 ```java
+var postsPaginator = profile.getPosts();
+while (postsPaginator.hasNext()) {
+    var page = postsPaginator.next();
+    page.forEach(post -> System.out.println(post.id + " — " + post.caption));
+}
+```
+
+### 4. Followers & Followings (ProfilePaginator)
+```java
+// Followers
+var followersPaginator = profile.getFollowers();
+while (followersPaginator.hasNext()) {
+    var page = followersPaginator.next();
+    page.forEach(p -> System.out.println(p.username + " — " + p.profilePicURL));
+}
+
+// Followings
+var followingsPaginator = profile.getFollowings();
+if (followingsPaginator.hasNext()) {
+    var firstPage = followingsPaginator.next();
+    // ...
+}
+```
+
+### 5. Stories & Highlights
+```java
+var stories = profile.getStory();
+stories.forEach(s -> System.out.println("story id: " + s.id + " url: " + s.getUrl()));
+
+var highlights = profile.getHighlights();
+highlights.forEach(h -> System.out.println("highlight id: " + h.id));
+```
+
+### 6. Typical flow
+```java
+var profile = insta.getProfile("target_username");
 profile.follow();
-profile.unfollow();
-profile.block();
+
+var postsPaginator = profile.getPosts();
+if (postsPaginator.hasNext()) {
+    var firstPage = postsPaginator.next();
+    firstPage.forEach(p -> System.out.println(p.id + " — " + p.caption));
+}
 ```
 
+---
+
+## 💡 Tips
+- Paginators (`PostPaginator`, `ProfilePaginator`) behave like iterators:
+  - `hasNext()` → more pages available  
+  - `next()` → fetch next page  
+- `getStory()` and `getHighlights()` return lists (may be empty).  
+- Use `profile.pk` for endpoint-specific requests.  
+- Preserve your `AUTH_TOKEN` to avoid logging in repeatedly.
 
