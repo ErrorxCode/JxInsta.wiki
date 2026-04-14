@@ -1,33 +1,76 @@
-This library supports direct messaging with mobile authentication. This means you will need a bearer token to use this. Let us explore some of the methods:
+# 💬 JxInsta Direct Messaging (Mobile-only)
 
-#### Getting a thread
-First of all, get a thread
+This guide shows how to use **Direct Messages (DMs)** with JxInsta’s mobile API (`com.jxinsta.mobile.endpoints.direct`).  
+The web module does not support direct messaging as of now
+
+
+### 🔑 Setup
+Always start with an auth token:
 ```java
-DirectMessaging dm = insta.directMessaging();
-Thread thread = dm.getThread("threadID");
-thread.sendMessage("Hello world",  true);
-thread.unsend("messageID");
+JxInsta insta = JxInsta.getInstance(AUTH_TOKEN);
+```
+
+⚠️ Methods may throw `InstagramException` — handle errors properly.
+
+---
+
+### 📥 Fetch Inbox
+```java
+var inbox = insta.getDirectInbox(10, 5); // maxThreads, maxMessages
+System.out.println("total threads: " + inbox.totalThreads);
+inbox.threads.forEach(t -> System.out.println("thread id: " + t.id + " recipient: " + t.recipient));
+```
+
+### 📂 Read a Thread
+```java
+String threadId = inbox.threads.get(0).id;
+var thread = inbox.getThread(threadId, 20); // fetch messages
+var paginator = thread.getMessages();
+
+while (paginator.hasNext()) {
+    var page = paginator.next();
+    page.forEach(msg -> System.out.println(msg));
+}
+```
+
+
+### ✏️ Send a Text
+```java
+thread.sendMessage("Hello from JxInsta!");
+```
+
+
+## 🖼️ Send an Image
+```java
+try (InputStream in = new FileInputStream("photo.jpg")) {
+    thread.sendImage(in, "Caption for image");
+}
+```
+
+
+## 👀 Mark as Seen
+```java
 thread.markSeen();
 ```
-and then do whatever you want.
 
-#### **To get a list of threads in your inbox:**
+## 🗑️ Delete / Hide a Thread
 ```java
-List<Thread> threads = dm.listThreads(numberOfThreads,numberOfMsgPerThread);
+thread.delete();
 ```
 
-#### **To get messages of a thread**:
+
+## 📬 DM Requests (Pending)
 ```java
-List<Message> messages = thread.getMessages(50);
+var requests = inbox.getRequests(5, 5);
+System.out.println("pending requests: " + requests.size());
 ```
-This method follows auto pagination, which means, that every call of this method will return you the next messages from the thread.
-
-You can now get all the info about the message like this,
-```java
-String message = messages.get(0).message;
-```
-**Note:** If the `itemType` is media, then the message will be the download link of that media, text otherwise.
 
 
-### That's all
-That's all you need to know about the direct messaging of JxInsta.
+## 💡 Tips
+- **Thread objects** include: `id`, `recipient`, `recipientId`, `displayPicture`, `messages`, `lastItemId`.  
+- **MessagePaginator** helps scroll back through older messages.  
+- **sendImage** first uploads the picture, then attaches it.  
+- **markSeen** requires a valid `lastItemId`.  
+
+
+✨ With these basics, you can fetch inboxes, read threads, send messages, and manage DMs easily!
