@@ -1,7 +1,5 @@
-# 💬 JxInsta Direct Messaging (Mobile-only)
-
 This guide shows how to use **Direct Messages (DMs)** with JxInsta’s mobile API (`com.jxinsta.mobile.endpoints.direct`).  
-The web module does not support direct messaging as of now
+**The web module does not support direct messaging as of now**
 
 
 ### 🔑 Setup
