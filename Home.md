@@ -1,6 +1,7 @@
-# JxInsta — Quick start
 
-This documentation focuses on the **mobile module** (com.jxinsta.mobile). The web module shares ~99% of the design and the same examples below can be used as a guide for the web variant (package com.jxinsta.web) with minor API differences (session/csrf vs auth token).
+# JxInsta — Quick Start (Mobile-first)
+
+This documentation focuses on the mobile module (com.jxinsta.mobile). The web module shares ~99% of the design and the same examples below can be used as a guide for the web variant (package com.jxinsta.web) with minor API differences (session/csrf vs auth token).
 
 Only concise, runnable-style examples for the mobile module are shown. Handle IOException and InstagramException where noted.
 
@@ -9,46 +10,64 @@ Quick notes
 - Many methods throw InstagramException (and some IOExceptions) — catch or propagate as needed.
 - You can create an instance either by logging in (username/password) or by reusing an existing auth token.
 
-## Examples
 
-### Login (username/password)
+
+## 🚀 Getting Started
+
+### Login with username/password
 ```java
 import com.jxinsta.mobile.JxInsta;
 import com.jxinsta.mobile.InstagramException;
 
 try {
     JxInsta insta = new JxInsta("USERNAME", "PASSWORD");
-    // use insta...
+    // ready to use!
 } catch (IOException | InstagramException e) {
     e.printStackTrace();
 }
 ```
 
-### Reuse existing auth token
+### Reuse an existing auth token
 ```java
 JxInsta insta = JxInsta.getInstance(AUTH_TOKEN);
 ```
 
-### Fetch profile and follow
+💡 **Tip:** Save your `AUTH_TOKEN` and reuse it to avoid logging in every time.
+
+
+
+## 👤 Profiles
+Fetch and follow someone:
 ```java
-var profile = insta.getProfile("target_username"); // returns Profile
+var profile = insta.getProfile("target_username");
 profile.follow();
 System.out.println("bio: " + profile.bio);
 ```
 
-### Feed paginator (mobile)
+Search users:
 ```java
-var feed = insta.getFeed(); // returns mobile FeedPaginator
-// iterate using FeedPaginator API (see FeedPaginator class for methods)
+var results = insta.search("query");
+results.forEach(pd -> System.out.println(pd.username + " — " + pd.fullName));
+```
+
+
+
+## 📰 Feed
+Scroll through your feed:
+```java
+var feed = insta.getFeed(); // FeedPaginator
 while (feed.hasNext()) {
     var page = feed.next();
     page.items.forEach(item -> System.out.println(item.id));
 }
 ```
 
-### Stories (mobile)
+
+
+## 📖 Stories
+Get stories:
 ```java
-List<Story[]> stories = insta.getStories();
+var stories = insta.getStories();
 for (var userStories : stories) {
     for (var s : userStories) {
         System.out.println(s.username + " -> " + s.url);
@@ -56,26 +75,30 @@ for (var userStories : stories) {
 }
 ```
 
-### Post a picture (mobile)
+
+
+## 📸 Posting
+Upload a picture:
 ```java
 try (InputStream in = new FileInputStream("photo.jpg")) {
-    insta.postPicture(in, "Caption text", false); // false => likes/comments enabled
+    insta.postPicture(in, "Caption text", false); 
+    // false = likes/comments enabled
 }
 ```
 
-### Fetch a post by URL
+
+
+## 🔗 Posts
+Fetch a post by URL:
 ```java
 var post = insta.getPost("https://www.instagram.com/p/SHORTCODE/");
 System.out.println(post.caption);
 ```
 
-### Search users (mobile)
-```java
-List<com.jxinsta.mobile.endpoints.profile.ProfileData> results = insta.search("query");
-results.forEach(pd -> System.out.println(pd.username + " — " + pd.fullName));
-```
 
-### Direct inbox (mobile)
+
+## 💬 Direct Messages
+Check your inbox:
 ```java
 var inbox = insta.getDirectInbox(10, 5); // maxThreads, maxMessages
 System.out.println("total threads: " + inbox.totalThreads);
@@ -84,7 +107,13 @@ if (!inbox.threads.isEmpty()) {
 }
 ```
 
-Minimal tips
-- Preserve AUTH_TOKEN between runs to avoid re-login; use JxInsta.getInstance(AUTH_TOKEN).
-- postPicture requires a valid InputStream; ensure image format and size are acceptable.
-- See FeedPaginator, Profile, Post, and Inbox classes for more detailed usage patterns.
+
+
+## 📝 Quick Tips
+- Save your `AUTH_TOKEN` for faster reuse.
+- `postPicture` needs a valid `InputStream` (correct format & size).
+- Explore classes like **FeedPaginator**, **Profile**, **Post**, and **Inbox** for more features.
+
+For brief understanding of each Instagram endpoint, you can view the docs for respective class.
+
+
