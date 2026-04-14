@@ -1,6 +1,3 @@
-
-# JxInsta — Quick Start (Mobile-first)
-
 This documentation focuses on the mobile module (com.jxinsta.mobile). The web module shares ~99% of the design and the same examples below can be used as a guide for the web variant (package com.jxinsta.web) with minor API differences (session/csrf vs auth token).
 
 Only concise, runnable-style examples for the mobile module are shown. Handle IOException and InstagramException where noted.
